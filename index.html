@@ -250,10 +250,102 @@
   .btn-primary{flex:1;min-height:48px;border:0;border-radius:13px;background:var(--green-deep);color:#fff;font-weight:800;font-size:15px}
   .btn-ghost{min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:13px;background:transparent;font-weight:700;color:var(--muted)}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- Layar login ---------- */
+  .login-screen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-screen[hidden],#appMain[hidden]{display:none}
+  .login-card{
+    width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+    border-radius:24px;padding:36px 28px;text-align:center;box-shadow:var(--shadow);
+  }
+  .login-mark{
+    width:64px;height:64px;margin:0 auto 18px;border-radius:20px;color:#fff;
+    background:linear-gradient(160deg,var(--green-deep) 0%,var(--green-deep-2) 100%);
+    display:grid;place-items:center;
+  }
+  .login-mark svg{width:32px;height:32px}
+  .login-card h1{margin:0 0 10px;font-size:30px;font-weight:800}
+  .login-card .login-sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:15px}
+  .btn-google{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;
+    border:1px solid #dadce0;border-radius:14px;background:#fff;color:#1f1f1f;
+    font-weight:700;font-size:16px;box-shadow:0 1px 3px rgba(12,58,43,.12);
+  }
+  .btn-google:hover{background:#f8f9fa}
+  .btn-google:disabled{opacity:.6;cursor:wait}
+  .btn-google svg{width:22px;height:22px;flex:none}
+  .login-status{color:var(--muted);font-size:13px;margin:16px 0 0;min-height:18px}
+  .login-error{
+    margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--red-soft);
+    color:var(--red);font-size:14px;font-weight:600;line-height:1.5;
+  }
+  .login-error[hidden]{display:none}
+
+  /* ---------- Bar pengguna & kesalahan cloud ---------- */
+  .user-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .user-info{display:flex;align-items:center;gap:10px;min-width:0}
+  .user-photo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
+  .user-photo[hidden]{display:none}
+  .user-text{display:flex;flex-direction:column;min-width:0}
+  .user-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sync-status{color:var(--muted);font-size:12.5px;min-height:16px}
+  .btn-logout{
+    flex:none;min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);font-weight:700;font-size:14px;color:var(--red);
+  }
+  .cloud-error{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;
+    margin-bottom:14px;padding:12px 16px;border-radius:14px;background:var(--red-soft);
+    border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--red);
+  }
+  .cloud-error[hidden]{display:none}
+  .cloud-error .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .cloud-error button{min-height:38px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px}
+  .cloud-error .retry{background:var(--red);color:#fff;border:0}
+  .cloud-error .retry[hidden]{display:none}
+  .cloud-error .dismiss{background:transparent;border:1px solid var(--line);color:var(--muted)}
 </style>
 </head>
 <body>
-<main class="wrap">
+
+<!-- Layar login: tampil kalau belum masuk -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+    </div>
+    <h1>RAB Bulanan</h1>
+    <p class="login-sub">Catat pemasukan, pengeluaran, dan tabunganmu. Masuk dengan akun Google supaya catatanmu tersimpan aman di cloud dan bisa dibuka di perangkat lain.</p>
+    <button type="button" class="btn-google" id="btnLogin" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+      <span>Masuk dengan Google</span>
+    </button>
+    <p class="login-status" id="loginStatus" role="status">Memeriksa sesi masuk…</p>
+    <p class="login-error" id="loginError" role="alert" hidden></p>
+  </div>
+</div>
+
+<main class="wrap" id="appMain" hidden>
+
+  <!-- Pengguna yang sedang masuk -->
+  <div class="user-bar">
+    <span class="user-info">
+      <img class="user-photo" id="userPhoto" alt="" referrerpolicy="no-referrer" hidden>
+      <span class="user-text">
+        <span class="user-name" id="userName"></span>
+        <span class="sync-status" id="syncStatus" role="status"></span>
+      </span>
+    </span>
+    <button type="button" class="btn-logout" id="btnLogout">Keluar</button>
+  </div>
+
+  <div class="cloud-error" id="cloudError" role="alert" hidden>
+    <span id="cloudErrorText"></span>
+    <span class="acts">
+      <button type="button" class="retry" id="cloudRetry">Coba lagi</button>
+      <button type="button" class="dismiss" id="cloudClose">Tutup</button>
+    </span>
+  </div>
 
   <!-- Kotak hijau: sisa anggaran -->
   <section class="hero" aria-label="Sisa anggaran">
@@ -482,6 +574,9 @@
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -497,6 +592,12 @@
     ddTarget: 0,
     saveKind: "darurat"
   };
+
+  // Firebase: login Google + penyimpanan cloud (Firestore)
+  var auth = null, db = null, currentUser = null;
+  var pendingDeletes = {};   // id catatan yang penghapusannya belum terkonfirmasi cloud
+  var retryAction = null;    // aksi terakhir yang gagal, untuk tombol "Coba lagi"
+  var monthLoadToken = 0;    // mencegah hasil muat bulan lama menimpa bulan baru
 
   function $(id){ return document.getElementById(id); }
   function fmt(n){
@@ -689,10 +790,19 @@
       var daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
       day = Math.min(today.getDate(), daysInMonth);
     }
-    state.entries.push({
-      id: ++state.seq, seq: state.seq, type: type, kind: kind || null,
-      name: name, amount: amount, y: state.year, m: state.month, d: day
-    });
+    var ts = new Date(state.year, state.month, day,
+      today.getHours(), today.getMinutes(), today.getSeconds(), today.getMilliseconds()).getTime();
+    if (ts <= state.seq) ts = state.seq + 1;
+    state.seq = ts;
+    var entry = {
+      id: (currentUser && db) ? itemsCol().doc().id : "local-" + ts,
+      seq: ts, ts: ts, type: type, kind: kind || null,
+      name: name, amount: amount, y: state.year, m: state.month, d: day,
+      _addedAt: Date.now(), _pending: true
+    };
+    state.entries.push(entry);
+    saveEntryToCloud(entry);
+    return entry;
   }
 
   function shake(el){
@@ -754,6 +864,7 @@
     ev.preventDefault();
     state.ddTarget = parseAmt($("amt-target").value);
     render();
+    saveTargetToCloud();
   });
 
   // Ubah nama / nominal langsung di item; hapus item
@@ -761,30 +872,33 @@
     ul.addEventListener("click", function(ev){
       var btn = ev.target.closest("[data-del]");
       if (!btn) return;
-      var id = parseInt(btn.getAttribute("data-del"), 10);
-      var found = state.entries.filter(function(e){ return e.id === id; })[0];
-      state.entries = state.entries.filter(function(e){ return e.id !== id; });
+      var id = btn.getAttribute("data-del");
+      var found = state.entries.filter(function(e){ return String(e.id) === id; })[0];
+      state.entries = state.entries.filter(function(e){ return String(e.id) !== id; });
       render();
       $("noticeText").textContent = found
         ? '"' + found.name + '" (' + fmt(found.amount) + ") dihapus."
         : "Item dihapus.";
       $("notice").hidden = false;
+      if (found) deleteEntryFromCloud(found);
     });
     ul.addEventListener("change", function(ev){
       var input = ev.target.closest("[data-edit]");
       if (!input) return;
       var li = input.closest(".item");
-      var id = parseInt(li.getAttribute("data-id"), 10);
-      var entry = state.entries.filter(function(e){ return e.id === id; })[0];
+      var id = li.getAttribute("data-id");
+      var entry = state.entries.filter(function(e){ return String(e.id) === id; })[0];
       if (!entry) return;
+      var changed = false;
       if (input.getAttribute("data-edit") === "name"){
         var v = input.value.trim();
-        if (v) entry.name = v;
+        if (v && v !== entry.name){ entry.name = v; changed = true; }
       } else {
         var amount = parseAmt(input.value);
-        if (amount > 0) entry.amount = amount;
+        if (amount > 0 && amount !== entry.amount){ entry.amount = amount; changed = true; }
       }
       render();
+      if (changed) saveEntryToCloud(entry);
     });
     ul.addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && ev.target.closest("[data-edit]")){
@@ -813,6 +927,7 @@
     state.month = d.getMonth();
     $("notice").hidden = true;
     render();
+    loadMonthFromCloud();
   }
   $("prevMonth").addEventListener("click", function(){ shiftMonth(-1); });
   $("nextMonth").addEventListener("click", function(){ shiftMonth(1); });
@@ -820,6 +935,7 @@
     var t = new Date();
     state.year = t.getFullYear(); state.month = t.getMonth();
     render();
+    loadMonthFromCloud();
   });
 
   // ---------- Foto Nota ----------
@@ -872,7 +988,325 @@
     $("notice").hidden = false;
   });
 
+  // ---------- Firebase: login Google + simpan di cloud ----------
+  function monthKey(y, m){
+    return y + "-" + String(m + 1).padStart(2, "0");
+  }
+  function itemsCol(){
+    return db.collection("users").doc(currentUser.uid).collection("items");
+  }
+  function settingsDoc(){
+    return db.collection("users").doc(currentUser.uid).collection("settings").doc("emergencyFund");
+  }
+  function setSyncStatus(text){
+    $("syncStatus").textContent = text || "";
+  }
+  function showCloudError(message, retryFn){
+    $("cloudErrorText").textContent = message;
+    retryAction = retryFn || null;
+    $("cloudRetry").hidden = !retryFn;
+    $("cloudError").hidden = false;
+    setSyncStatus("");
+  }
+  function hideCloudError(){
+    $("cloudError").hidden = true;
+    retryAction = null;
+  }
+  $("cloudRetry").addEventListener("click", function(){
+    var fn = retryAction;
+    hideCloudError();
+    if (fn) fn();
+  });
+  $("cloudClose").addEventListener("click", hideCloudError);
+
+  // Catatan di layar -> dokumen Firestore users/{uid}/items/{itemId}
+  function entryToDoc(e){
+    return {
+      type: e.type === "in" ? "income" : e.type === "out" ? "expense" : "saving",
+      name: e.name,
+      category: e.type === "save"
+        ? (e.kind === "darurat" ? "Dana Darurat" : "Tabungan")
+        : e.type === "in" ? "Pemasukan" : "Pengeluaran",
+      amount: e.amount,
+      month: monthKey(e.y, e.m),
+      savingType: e.type === "save" ? (e.kind === "darurat" ? "dana_darurat" : "tabungan") : null,
+      purpose: "",
+      status: "done",
+      createdAt: firebase.firestore.Timestamp.fromMillis(e.ts)
+    };
+  }
+  // Dokumen Firestore -> catatan di layar
+  function entryFromDoc(id, data){
+    if (!data) return null;
+    var typeMap = {income: "in", expense: "out", saving: "save"};
+    var type = typeMap[data.type];
+    if (!type) return null;
+    var ts = 0;
+    if (data.createdAt && typeof data.createdAt.toMillis === "function") ts = data.createdAt.toMillis();
+    else if (data.createdAt && typeof data.createdAt.seconds === "number") ts = data.createdAt.seconds * 1000;
+    else if (typeof data.createdAt === "number") ts = data.createdAt;
+    var created = ts ? new Date(ts) : new Date();
+    var parts = String(data.month || "").split("-");
+    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1;
+    if (!(y > 0) || !(m >= 0 && m < 12)){ y = created.getFullYear(); m = created.getMonth(); }
+    var d = (created.getFullYear() === y && created.getMonth() === m) ? created.getDate() : 1;
+    var kind = null;
+    if (type === "save") kind = data.savingType === "tabungan" ? "tabungan" : "darurat";
+    var name = String(data.name || "").trim();
+    if (!name){
+      name = type === "save"
+        ? (kind === "darurat" ? "Dana Darurat" : "Tabungan")
+        : type === "in" ? "Pemasukan" : "Pengeluaran";
+    }
+    if (!ts) ts = new Date(y, m, d).getTime();
+    return {
+      id: id, seq: ts, ts: ts, type: type, kind: kind, name: name,
+      amount: Number(data.amount) || 0, y: y, m: m, d: d, _pending: false
+    };
+  }
+
+  // Gabungkan hasil muat dari cloud tanpa menghilangkan catatan lokal
+  // yang belum tersimpan / baru ditambahkan saat pemuatan berjalan.
+  function applyFetched(fetched, scope, fetchStartedAt){
+    var keep = state.entries.filter(function(e){
+      var inScope = !scope || (e.y === scope.y && e.m === scope.m);
+      if (!inScope) return true;
+      if (pendingDeletes[e.id]) return false;
+      return !!e._pending || (e._addedAt && e._addedAt >= fetchStartedAt);
+    });
+    var keepIds = {};
+    keep.forEach(function(e){ keepIds[e.id] = true; });
+    var fresh = fetched.filter(function(e){
+      return !keepIds[e.id] && !pendingDeletes[e.id];
+    });
+    state.entries = keep.concat(fresh);
+    state.entries.forEach(function(e){ if (e.seq > state.seq) state.seq = e.seq; });
+  }
+
+  function loadCloudData(){
+    if (!currentUser || !db) return;
+    var uid = currentUser.uid;
+    var fetchStartedAt = Date.now();
+    setSyncStatus("Memuat data dari cloud…");
+    Promise.all([itemsCol().get(), settingsDoc().get()]).then(function(res){
+      if (!currentUser || currentUser.uid !== uid) return;
+      var fetched = [];
+      res[0].forEach(function(doc){
+        var e = entryFromDoc(doc.id, doc.data());
+        if (e) fetched.push(e);
+      });
+      applyFetched(fetched, null, fetchStartedAt);
+      var target = res[1].exists ? Number(res[1].data().target) || 0 : 0;
+      state.ddTarget = target;
+      $("amt-target").value = target > 0 ? fmtPlain(target) : "";
+      hideCloudError();
+      setSyncStatus("Tersimpan di cloud");
+      render();
+    }).catch(function(){
+      if (!currentUser || currentUser.uid !== uid) return;
+      showCloudError(
+        "Gagal memuat data dari cloud. Periksa koneksi internetmu, lalu coba lagi.",
+        loadCloudData
+      );
+      render();
+    });
+  }
+
+  function loadMonthFromCloud(){
+    if (!currentUser || !db) return;
+    var uid = currentUser.uid;
+    var y = state.year, m = state.month;
+    var token = ++monthLoadToken;
+    var fetchStartedAt = Date.now();
+    itemsCol().where("month", "==", monthKey(y, m)).get().then(function(snap){
+      if (token !== monthLoadToken || !currentUser || currentUser.uid !== uid) return;
+      var fetched = [];
+      snap.forEach(function(doc){
+        var e = entryFromDoc(doc.id, doc.data());
+        if (e) fetched.push(e);
+      });
+      applyFetched(fetched, {y: y, m: m}, fetchStartedAt);
+      render();
+    }).catch(function(){
+      if (token !== monthLoadToken || !currentUser || currentUser.uid !== uid) return;
+      showCloudError(
+        "Gagal memuat catatan bulan ini dari cloud. Data yang tampil di layar tidak berubah — periksa koneksi internetmu, lalu coba lagi.",
+        loadMonthFromCloud
+      );
+    });
+  }
+
+  // Tulis catatan ke Firestore. Kalau gagal, catatan tetap tampil di layar.
+  function saveEntryToCloud(entry){
+    if (!currentUser || !db) return;
+    entry._pending = true;
+    setSyncStatus("Menyimpan ke cloud…");
+    itemsCol().doc(entry.id).set(entryToDoc(entry)).then(function(){
+      entry._pending = false;
+      hideCloudError();
+      setSyncStatus("Tersimpan di cloud");
+    }).catch(function(){
+      showCloudError(
+        "Gagal menyimpan catatan ke cloud. Catatan tetap tampil di layar ini — periksa koneksi internetmu, lalu coba lagi.",
+        function(){ saveEntryToCloud(entry); }
+      );
+    });
+  }
+
+  function deleteEntryFromCloud(entry){
+    if (!currentUser || !db) return;
+    pendingDeletes[entry.id] = true;
+    setSyncStatus("Menyimpan ke cloud…");
+    itemsCol().doc(entry.id).delete().then(function(){
+      delete pendingDeletes[entry.id];
+      hideCloudError();
+      setSyncStatus("Tersimpan di cloud");
+    }).catch(function(){
+      delete pendingDeletes[entry.id];
+      // Penghapusan gagal: kembalikan catatan ke layar supaya tidak hilang.
+      var exists = state.entries.some(function(e){ return e.id === entry.id; });
+      if (!exists) state.entries.push(entry);
+      render();
+      $("notice").hidden = true;
+      showCloudError(
+        "Gagal menghapus catatan di cloud, jadi catatan dikembalikan ke layar. Periksa koneksi internetmu, lalu coba lagi.",
+        function(){
+          state.entries = state.entries.filter(function(e){ return e.id !== entry.id; });
+          render();
+          deleteEntryFromCloud(entry);
+        }
+      );
+    });
+  }
+
+  function saveTargetToCloud(){
+    if (!currentUser || !db) return;
+    var target = state.ddTarget;
+    setSyncStatus("Menyimpan ke cloud…");
+    settingsDoc().set({target: target}, {merge: true}).then(function(){
+      hideCloudError();
+      setSyncStatus("Tersimpan di cloud");
+    }).catch(function(){
+      showCloudError(
+        "Gagal menyimpan target dana darurat ke cloud. Target tetap tampil di layar ini — periksa koneksi internetmu, lalu coba lagi.",
+        saveTargetToCloud
+      );
+    });
+  }
+
+  function showLogin(){
+    $("appMain").hidden = true;
+    $("loginScreen").hidden = false;
+    $("loginStatus").textContent = "";
+    $("btnLogin").disabled = false;
+  }
+  function showApp(user){
+    $("loginScreen").hidden = true;
+    $("appMain").hidden = false;
+    $("userName").textContent = user.displayName || user.email || "Pengguna";
+    var photo = $("userPhoto");
+    if (user.photoURL){
+      photo.src = user.photoURL;
+      photo.hidden = false;
+    } else {
+      photo.hidden = true;
+      photo.removeAttribute("src");
+    }
+  }
+  function loginErrorMessage(err){
+    var code = (err && err.code) || "";
+    if (code === "auth/popup-blocked")
+      return "Popup login diblokir browser. Izinkan popup untuk situs ini, lalu coba lagi.";
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request")
+      return "Login dibatalkan karena jendela login ditutup. Tekan tombol di atas untuk mencoba lagi.";
+    if (code === "auth/network-request-failed")
+      return "Tidak ada koneksi internet. Periksa koneksimu, lalu coba lagi.";
+    if (code === "auth/unauthorized-domain")
+      return "Domain situs ini belum diizinkan untuk login Google. Hubungi pemilik aplikasi.";
+    if (code === "auth/operation-not-allowed")
+      return "Login Google belum diaktifkan untuk aplikasi ini. Hubungi pemilik aplikasi.";
+    return "Login gagal. Coba lagi sebentar lagi." + (code ? " (" + code + ")" : "");
+  }
+
+  $("btnLogin").addEventListener("click", function(){
+    if (!auth) return;
+    var btn = this;
+    btn.disabled = true;
+    $("loginError").hidden = true;
+    $("loginStatus").textContent = "Membuka jendela login Google…";
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function(){
+      $("loginStatus").textContent = "";
+    }).catch(function(err){
+      $("loginStatus").textContent = "";
+      $("loginError").textContent = loginErrorMessage(err);
+      $("loginError").hidden = false;
+    }).then(function(){
+      btn.disabled = false;
+    });
+  });
+  $("btnLogout").addEventListener("click", function(){
+    if (!auth) return;
+    auth.signOut().catch(function(){
+      showCloudError(
+        "Gagal keluar. Periksa koneksi internetmu, lalu coba lagi.",
+        function(){ $("btnLogout").click(); }
+      );
+    });
+  });
+
+  function initFirebase(){
+    if (typeof firebase === "undefined" || !firebase.auth || !firebase.firestore){
+      $("loginStatus").textContent = "";
+      $("loginError").textContent =
+        "Gagal memuat layanan login. Periksa koneksi internetmu, lalu muat ulang halaman ini.";
+      $("loginError").hidden = false;
+      return;
+    }
+    var firebaseConfig = {
+      apiKey: "AIzaSyAXMJ3sBcuzrqpmklXsukZydmiJD8Zm44E",
+      authDomain: "rab-bulanan.firebaseapp.com",
+      projectId: "rab-bulanan",
+      storageBucket: "rab-bulanan.firebasestorage.app",
+      messagingSenderId: "429496985861",
+      appId: "1:429496985861:web:c477c5cb90c642fedb2f6c"
+    };
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    auth.onAuthStateChanged(function(user){
+      if (user){
+        var isNewUser = !currentUser || currentUser.uid !== user.uid;
+        currentUser = user;
+        showApp(user);
+        if (isNewUser){
+          state.entries = [];
+          state.ddTarget = 0;
+          pendingDeletes = {};
+          $("amt-target").value = "";
+          hideCloudError();
+          render();
+          loadCloudData();
+        }
+      } else {
+        currentUser = null;
+        state.entries = [];
+        state.ddTarget = 0;
+        pendingDeletes = {};
+        hideCloudError();
+        showLogin();
+        render();
+      }
+    }, function(err){
+      currentUser = null;
+      showLogin();
+      $("loginError").textContent = loginErrorMessage(err);
+      $("loginError").hidden = false;
+    });
+  }
+
   render();
+  initFirebase();
 })();
 </script>
 </body>
