@@ -230,10 +230,11 @@
   .sheet h2{margin:0 0 4px;font-size:19px;font-weight:800}
   .sheet p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
   .nota-opt{
-    display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;cursor:pointer;
     padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:10px;
   }
   .nota-opt:hover{border-color:var(--green)}
+  .nota-opt:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .nota-opt .oi{width:44px;height:44px;border-radius:13px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
   .nota-opt .oi svg{width:22px;height:22px}
   .nota-opt b{display:block;font-size:16px}
@@ -536,14 +537,14 @@
     <div id="notaStepPick">
       <h2 id="notaTitle">Foto Nota</h2>
       <p>Foto nota belanjamu atau pilih gambar nota yang sudah ada, lalu catat sebagai pengeluaran.</p>
-      <button type="button" class="nota-opt" id="optCamera">
+      <label class="nota-opt" id="optCamera" for="fileCamera" tabindex="0">
         <span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
         <span><b>Ambil Foto</b><small>Potret nota langsung dengan kamera</small></span>
-      </button>
-      <button type="button" class="nota-opt" id="optUpload">
+      </label>
+      <label class="nota-opt" id="optUpload" for="fileUpload" tabindex="0">
         <span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span>
         <span><b>Upload File</b><small>Pilih gambar nota dari perangkat</small></span>
-      </button>
+      </label>
       <div class="sheet-actions">
         <button type="button" class="btn-ghost" id="notaCancelPick" style="flex:1">Batal</button>
       </div>
@@ -569,8 +570,8 @@
       </form>
     </div>
 
-    <input type="file" id="fileCamera" accept="image/*" capture="environment" class="sr-only" aria-hidden="true" tabindex="-1">
-    <input type="file" id="fileUpload" accept="image/*" class="sr-only" aria-hidden="true" tabindex="-1">
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" class="sr-only" tabindex="-1">
+    <input type="file" id="fileUpload" accept="image/*" class="sr-only" tabindex="-1">
   </div>
 </div>
 
@@ -964,8 +965,20 @@
     setTimeout(function(){ $("notaAmt").focus(); }, 60);
   }
   $("btnNota").addEventListener("click", openNota);
-  $("optCamera").addEventListener("click", function(){ $("fileCamera").click(); });
-  $("optUpload").addEventListener("click", function(){ $("fileUpload").click(); });
+  // "Ambil Foto" dan "Upload File" adalah label native untuk input file-nya,
+  // jadi sentuhan langsung diteruskan browser ke input tersebut: input kamera
+  // memakai capture="environment" (langsung membuka kamera), input upload
+  // tanpa capture (pemilih file biasa). Enter/Spasi untuk pengguna keyboard.
+  [["optCamera","fileCamera"],["optUpload","fileUpload"]].forEach(function(pair){
+    $(pair[0]).addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" || ev.key === " "){
+        ev.preventDefault();
+        $(pair[1]).click();
+      }
+    });
+    // Kosongkan nilai sebelum pemilih dibuka supaya foto yang sama bisa dipilih lagi.
+    $(pair[1]).addEventListener("click", function(){ this.value = ""; });
+  });
   $("fileCamera").addEventListener("change", function(){ onNotaFile(this); });
   $("fileUpload").addEventListener("change", function(){ onNotaFile(this); });
   $("notaCancelPick").addEventListener("click", closeNota);
