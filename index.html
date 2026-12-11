@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>RAB Bulanan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f4; --card:#ffffff; --ink:#16241d; --muted:#6b7a70; --line:#e2e8e2;
+    --green-deep:#0c3a2b; --green-deep-2:#0a3225; --green:#178a4c; --green-soft:#e6f4ea;
+    --lime:#a8e063; --red:#d64533; --red-soft:#fdecea; --peach:#f0a08c;
+    --teal:#0e7c86; --teal-soft:#e2f2f3; --teal-light:#8fd8d2;
+    --amber:#b8860b; --amber-soft:#fdf3d7; --yellow:#f2c94c;
+    --track:rgba(255,255,255,.16); --track-light:#e8ede8;
+    --shadow:0 1px 2px rgba(12,58,43,.06),0 8px 24px rgba(12,58,43,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1512; --card:#17211c; --ink:#eef4ef; --muted:#9db0a4; --line:#26332c;
+      --green-soft:#173527; --red-soft:#3a201c; --teal-soft:#14333a; --amber-soft:#38300f;
+      --track-light:#26332c; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- Kotak sisa anggaran ---------- */
+  .hero{
+    background:linear-gradient(160deg,var(--green-deep) 0%,var(--green-deep-2) 100%);
+    color:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:var(--shadow);
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hero-label{font-size:12px;font-weight:700;letter-spacing:.14em;color:#bfe3cf}
+  .btn-nota{
+    display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;
+    background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;font-weight:700;font-size:14px;
+  }
+  .btn-nota:hover{background:rgba(255,255,255,.2)}
+  .btn-nota svg{width:18px;height:18px;flex:none}
+  .hero-amount{font-size:clamp(38px,7vw,56px);font-weight:800;line-height:1.08;margin:10px 0 6px;letter-spacing:-.01em}
+  .hero-amount.negative{color:#ffb4a2}
+  .hero-sub{color:#cfe6d8;font-size:15px;margin:0;min-height:22px}
+  .hero-bar{height:8px;border-radius:99px;background:var(--track);margin-top:26px;overflow:hidden}
+  .hero-bar>i{display:block;height:100%;width:0;border-radius:99px;background:var(--lime);transition:width .45s ease}
+  .hero-pct{text-align:right;color:#cfe6d8;font-size:13px;font-weight:600;margin-top:8px}
+
+  /* ---------- Navigasi bulan ---------- */
+  .month-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 14px}
+  .month-nav .mbtn{
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;color:var(--ink);
+  }
+  .month-nav .mbtn svg{width:18px;height:18px}
+  .month-name{font-size:19px;font-weight:800;min-width:190px;text-align:center}
+  .btn-today{
+    min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);font-weight:700;font-size:13px;color:var(--green);
+  }
+  .btn-today[hidden]{display:none}
+
+  /* ---------- Panel ringkasan ---------- */
+  .summary{
+    background:linear-gradient(160deg,var(--green-deep) 0%,var(--green-deep-2) 100%);
+    color:#fff;border-radius:20px;padding:6px 22px;box-shadow:var(--shadow);
+  }
+  .sum-row{padding:16px 0 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sum-row:last-child{border-bottom:0}
+  .sum-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .sum-label{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:800;letter-spacing:.1em;padding-top:4px;white-space:nowrap;flex:none}
+  .sum-label svg{width:17px;height:17px;flex:none}
+  .sum-amount{display:block;font-size:22px;font-weight:800;text-align:right;line-height:1.15}
+  .sum-caption{font-size:12.5px;color:#cfe6d8;text-align:right;margin-top:2px}
+  .sum-bar{height:8px;border-radius:99px;background:var(--track);margin-top:12px;overflow:hidden}
+  .sum-bar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .45s ease}
+  .c-in{color:var(--lime)} .c-out{color:var(--peach)} .c-save{color:var(--teal-light)} .c-dd{color:var(--yellow)}
+  .bar-in{background:var(--lime)} .bar-out{background:var(--peach)} .bar-save{background:var(--teal-light)} .bar-dd{background:var(--yellow)}
+
+  /* ---------- Saringan ---------- */
+  .filters{
+    display:flex;gap:4px;margin:20px auto 0;max-width:560px;padding:5px;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);
+  }
+  .filters button{
+    flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;
+    font-weight:700;font-size:14px;color:var(--muted);padding:8px 4px;
+  }
+  .filters button.active{background:var(--green-deep);color:#fff}
+  .back-row{display:flex;justify-content:center;margin-top:14px}
+  .btn-back{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;
+    border-radius:999px;border:1.5px solid var(--green-deep);background:var(--card);
+    color:var(--green-deep);font-weight:800;font-size:14px;
+  }
+  @media (prefers-color-scheme: dark){ .btn-back{border-color:#3f7d5f;color:#a8e6c3} }
+  .btn-back svg{width:16px;height:16px}
+  .back-row[hidden]{display:none}
+
+  .notice{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;
+    margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--green-soft);
+    border:1px solid var(--line);font-size:14px;font-weight:600;
+  }
+  .notice[hidden]{display:none}
+  .notice .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .notice button{min-height:38px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px}
+  .notice .go{background:var(--green-deep);color:#fff;border:0}
+  .notice .dismiss{background:transparent;border:1px solid var(--line);color:var(--muted)}
+
+  /* ---------- Bagian-bagian ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;align-items:start}
+  .grid.single{grid-template-columns:minmax(0,640px);justify-content:center}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .panel[hidden]{display:none}
+  .panel-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .panel-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .panel-ico svg{width:19px;height:19px}
+  .ico-in{background:var(--green-soft);color:var(--green)}
+  .ico-out{background:var(--red-soft);color:var(--red)}
+  .ico-save{background:var(--teal-soft);color:var(--teal)}
+  .ico-dd{background:var(--amber-soft);color:var(--amber)}
+  .panel-title{font-size:17px;font-weight:800;margin:0}
+  .panel-total{margin-left:auto;font-weight:800;font-size:16px}
+  .t-in{color:var(--green)} .t-out{color:var(--red)} .t-save{color:var(--teal)} .t-dd{color:var(--amber)}
+
+  .empty{color:var(--muted);font-size:14px;padding:14px 2px 6px;margin:0}
+  .items{list-style:none;margin:0;padding:0}
+  .item{display:flex;gap:8px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item-main{flex:1;min-width:0}
+  .item-top{display:flex;align-items:baseline;gap:10px}
+  .item-name{
+    flex:1;min-width:0;border:0;background:transparent;font-weight:700;font-size:15px;
+    padding:4px 6px;margin:-4px -6px;border-radius:8px;min-height:32px;
+  }
+  .item-name:focus{outline:2px solid var(--green);background:var(--bg)}
+  .kind-tag{
+    flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;
+  }
+  .kind-darurat{background:var(--amber-soft);color:var(--amber)}
+  .kind-tabungan{background:var(--teal-soft);color:var(--teal)}
+  .item-amount-wrap{display:flex;align-items:baseline;gap:1px;flex:none;font-weight:800;font-size:15px}
+  .item-amount{
+    border:0;background:transparent;font-weight:800;font-size:15px;text-align:right;
+    width:9.5ch;padding:4px 2px;margin:-4px 0;border-radius:8px;min-height:32px;
+    font-variant-numeric:tabular-nums;
+  }
+  .item-amount:focus{outline:2px solid var(--green);background:var(--bg)}
+  .item-meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:13px;margin-top:3px}
+  .item-meta .run{font-weight:600}
+  .btn-del{
+    flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);
+    display:grid;place-items:center;
+  }
+  .btn-del:hover{background:var(--red-soft);color:var(--red)}
+  .btn-del svg{width:17px;height:17px}
+
+  /* Kotak isian baru garis putus-putus */
+  .add-box{border:1.5px dashed var(--line);border-radius:14px;padding:12px;margin-top:14px}
+  .add-box:focus-within{border-color:var(--green)}
+  .add-row{display:flex;gap:8px;align-items:center}
+  .add-row + .add-row{margin-top:8px}
+  .add-name{flex:1.4;min-width:0}
+  @media (max-width:560px){
+    .add-row{flex-wrap:wrap}
+    .add-name{flex:1 1 100%}
+  }
+  .add-amt{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+  .add-amt span{color:var(--muted);font-weight:700;font-size:14px}
+  .add-box input[type="text"],.add-box input[type="tel"]{
+    width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);padding:9px 11px;font-size:15px;
+  }
+  .add-box input:focus{outline:2px solid var(--green);outline-offset:0}
+  .btn-add{
+    flex:none;min-height:42px;padding:9px 16px;border:0;border-radius:10px;
+    background:var(--green-deep);color:#fff;font-weight:800;font-size:14px;
+  }
+  .add-hint{color:var(--muted);font-size:12px;margin:8px 2px 0}
+  .choice{display:flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px}
+  .choice button{
+    flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;
+    font-weight:700;font-size:14px;color:var(--muted);padding:8px 4px;
+  }
+  .choice button.sel-darurat{background:var(--yellow);color:#4a3800}
+  .choice button.sel-tabungan{background:var(--teal);color:#fff}
+  .shake{animation:shake .3s ease}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion: reduce){ .shake{animation:none} .hero-bar>i,.sum-bar>i{transition:none} }
+
+  /* Dana darurat */
+  .dd-figures{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:8px}
+  .dd-collected{font-size:26px;font-weight:800}
+  .dd-of{color:var(--muted);font-size:14px;font-weight:600}
+  .dd-pct{margin-left:auto;font-size:20px;font-weight:800;color:var(--amber)}
+  .dd-bar{height:10px;border-radius:99px;background:var(--track-light);margin-top:12px;overflow:hidden}
+  .dd-bar>i{display:block;height:100%;width:0;border-radius:99px;background:var(--yellow);transition:width .45s ease}
+  .dd-note{font-size:14px;font-weight:700;margin:10px 0 0}
+  .dd-note.done{color:var(--green)}
+  .dd-label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:8px}
+
+  /* ---------- Dialog Foto Nota ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(6,24,17,.55);z-index:50;
+    display:flex;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .overlay[hidden]{display:none}
+  @media (min-width:640px){ .overlay{align-items:center;padding:20px} }
+  .sheet{
+    background:var(--card);color:var(--ink);width:100%;max-width:460px;border-radius:22px 22px 0 0;
+    padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:92dvh;overflow:auto;
+  }
+  @media (min-width:640px){ .sheet{border-radius:22px;padding-bottom:22px} }
+  .sheet h2{margin:0 0 4px;font-size:19px;font-weight:800}
+  .sheet p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+  .nota-opt{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;
+    padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:10px;
+  }
+  .nota-opt:hover{border-color:var(--green)}
+  .nota-opt .oi{width:44px;height:44px;border-radius:13px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+  .nota-opt .oi svg{width:22px;height:22px}
+  .nota-opt b{display:block;font-size:16px}
+  .nota-opt small{color:var(--muted);font-size:13px}
+  .nota-preview{width:100%;max-height:260px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .field input{
+    width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg);padding:10px 12px;font-size:16px;
+  }
+  .field input:focus{outline:2px solid var(--green)}
+  .sheet-actions{display:flex;gap:10px;margin-top:6px}
+  .btn-primary{flex:1;min-height:48px;border:0;border-radius:13px;background:var(--green-deep);color:#fff;font-weight:800;font-size:15px}
+  .btn-ghost{min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:13px;background:transparent;font-weight:700;color:var(--muted)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- Kotak hijau: sisa anggaran -->
+  <section class="hero" aria-label="Sisa anggaran">
+    <div class="hero-top">
+      <span class="hero-label">SISA ANGGARAN</span>
+      <button type="button" class="btn-nota" id="btnNota">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Foto Nota
+      </button>
+    </div>
+    <div class="hero-amount num" id="heroAmount">Rp0</div>
+    <p class="hero-sub" id="heroSub">Belum ada catatan bulan ini. Mulai dari pemasukanmu.</p>
+    <div class="hero-bar" aria-hidden="true"><i id="heroBar"></i></div>
+    <div class="hero-pct num" id="heroPct">0% terpakai</div>
+  </section>
+
+  <!-- Navigasi bulan -->
+  <nav class="month-nav" aria-label="Navigasi bulan">
+    <button type="button" class="mbtn" id="prevMonth" aria-label="Bulan sebelumnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <span class="month-name" id="monthName">—</span>
+    <button type="button" class="mbtn" id="nextMonth" aria-label="Bulan berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button type="button" class="btn-today" id="btnToday" hidden>Bulan ini</button>
+  </nav>
+
+  <!-- Panel ringkasan -->
+  <section class="summary" aria-label="Ringkasan bulan ini">
+    <div class="sum-row">
+      <div class="sum-head">
+        <span class="sum-label c-in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"/><path d="M16 17H7V8"/></svg>
+          PEMASUKAN
+        </span>
+        <span class="sum-amount num" id="sumIn">Rp0</span>
+      </div>
+      <div class="sum-bar" aria-hidden="true"><i class="bar-in" id="barIn"></i></div>
+    </div>
+    <div class="sum-row">
+      <div class="sum-head">
+        <span class="sum-label c-out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          PENGELUARAN
+        </span>
+        <span class="sum-amount num" id="sumOut">Rp0</span>
+      </div>
+      <div class="sum-bar" aria-hidden="true"><i class="bar-out" id="barOut"></i></div>
+    </div>
+    <div class="sum-row">
+      <div class="sum-head">
+        <span class="sum-label c-save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          NABUNG
+        </span>
+        <span class="sum-amount num" id="sumSave">Rp0</span>
+      </div>
+      <div class="sum-bar" aria-hidden="true"><i class="bar-save" id="barSave"></i></div>
+    </div>
+    <div class="sum-row">
+      <div class="sum-head">
+        <span class="sum-label c-dd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          DANA DARURAT
+        </span>
+        <span>
+          <span class="sum-amount num" id="sumDD">Rp0</span>
+          <div class="sum-caption" id="sumDDCaption">Belum ada target</div>
+        </span>
+      </div>
+      <div class="sum-bar" aria-hidden="true"><i class="bar-dd" id="barDD"></i></div>
+    </div>
+  </section>
+
+  <!-- Saringan: selalu tampil -->
+  <div class="filters" role="tablist" aria-label="Saringan catatan">
+    <button type="button" role="tab" data-filter="semua" class="active" aria-selected="true">Semua</button>
+    <button type="button" role="tab" data-filter="in" aria-selected="false">Pemasukan</button>
+    <button type="button" role="tab" data-filter="out" aria-selected="false">Pengeluaran</button>
+    <button type="button" role="tab" data-filter="save" aria-selected="false">Nabung</button>
+  </div>
+
+  <div class="back-row" id="backRow" hidden>
+    <button type="button" class="btn-back" id="btnBack">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      Kembali ke beranda (Semua)
+    </button>
+  </div>
+
+  <div class="notice" id="notice" hidden>
+    <span id="noticeText">Item dihapus.</span>
+    <span class="acts">
+      <button type="button" class="go" id="noticeHome">Kembali ke beranda (Semua)</button>
+      <button type="button" class="dismiss" id="noticeClose">Tutup</button>
+    </span>
+  </div>
+
+  <!-- Bagian-bagian -->
+  <div class="grid" id="grid">
+
+    <section class="panel" id="panel-in" aria-label="Pemasukan">
+      <div class="panel-head">
+        <span class="panel-ico ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"/><path d="M16 17H7V8"/></svg></span>
+        <h2 class="panel-title">Pemasukan</h2>
+        <span class="panel-total t-in num" id="total-in">Rp0</span>
+      </div>
+      <p class="empty" id="empty-in">Belum ada pemasukan bulan ini.</p>
+      <ul class="items" id="list-in"></ul>
+      <form class="add-box" id="add-in" autocomplete="off">
+        <div class="add-row">
+          <input type="text" class="add-name" id="name-in" placeholder="Nama pemasukan, mis. Gaji" aria-label="Nama pemasukan baru">
+          <span class="add-amt"><span>Rp</span><input type="tel" inputmode="numeric" id="amt-in" placeholder="0" aria-label="Nominal pemasukan baru"></span>
+          <button type="submit" class="btn-add">Tambah</button>
+        </div>
+        <p class="add-hint">Ketik nama dan nominal, lalu tekan Enter untuk menyimpan.</p>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-out" aria-label="Pengeluaran">
+      <div class="panel-head">
+        <span class="panel-ico ico-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        <h2 class="panel-title">Pengeluaran</h2>
+        <span class="panel-total t-out num" id="total-out">Rp0</span>
+      </div>
+      <p class="empty" id="empty-out">Belum ada pengeluaran bulan ini.</p>
+      <ul class="items" id="list-out"></ul>
+      <form class="add-box" id="add-out" autocomplete="off">
+        <div class="add-row">
+          <input type="text" class="add-name" id="name-out" placeholder="Nama pengeluaran, mis. Belanja" aria-label="Nama pengeluaran baru">
+          <span class="add-amt"><span>Rp</span><input type="tel" inputmode="numeric" id="amt-out" placeholder="0" aria-label="Nominal pengeluaran baru"></span>
+          <button type="submit" class="btn-add">Tambah</button>
+        </div>
+        <p class="add-hint">Ketik nama dan nominal, lalu tekan Enter untuk menyimpan.</p>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-save" aria-label="Nabung">
+      <div class="panel-head">
+        <span class="panel-ico ico-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
+        <h2 class="panel-title">Nabung</h2>
+        <span class="panel-total t-save num" id="total-save">Rp0</span>
+      </div>
+      <p class="empty" id="empty-save">Belum ada tabungan bulan ini.</p>
+      <ul class="items" id="list-save"></ul>
+      <form class="add-box" id="add-save" autocomplete="off">
+        <div class="choice" role="group" aria-label="Jenis tabungan">
+          <button type="button" id="kind-darurat" class="sel-darurat" aria-pressed="true">Dana Darurat</button>
+          <button type="button" id="kind-tabungan" aria-pressed="false">Tabungan</button>
+        </div>
+        <div class="add-row" style="margin-top:10px">
+          <span class="add-amt"><span>Rp</span><input type="tel" inputmode="numeric" id="amt-save" placeholder="0" aria-label="Nominal tabungan baru"></span>
+          <button type="submit" class="btn-add">Tambah</button>
+        </div>
+        <p class="add-hint">Pilih Dana Darurat atau Tabungan, isi nominalnya, lalu tekan Enter.</p>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-dd" aria-label="Dana Darurat">
+      <div class="panel-head">
+        <span class="panel-ico ico-dd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h2 class="panel-title">Dana Darurat</h2>
+        <span class="panel-total t-dd num" id="ddPctHead"></span>
+      </div>
+      <div class="dd-figures">
+        <span class="dd-collected num" id="ddCollected">Rp0</span>
+        <span class="dd-of" id="ddOf">terkumpul</span>
+        <span class="dd-pct num" id="ddPct"></span>
+      </div>
+      <div class="dd-bar" aria-hidden="true"><i id="ddBar"></i></div>
+      <p class="dd-note" id="ddNote">Belum ada target. Ketik targetmu di bawah ini.</p>
+      <form class="add-box" id="add-target" autocomplete="off">
+        <label class="dd-label" for="amt-target">Target dana darurat</label>
+        <div class="add-row">
+          <span class="add-amt"><span>Rp</span><input type="tel" inputmode="numeric" id="amt-target" placeholder="mis. 10.000.000" aria-label="Target dana darurat"></span>
+          <button type="submit" class="btn-add">Simpan Target</button>
+        </div>
+        <p class="add-hint">Tekan Enter untuk menyimpan target. Kosongkan lalu simpan untuk menghapus target.</p>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<!-- Dialog Foto Nota -->
+<div class="overlay" id="notaOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="notaTitle">
+    <div id="notaStepPick">
+      <h2 id="notaTitle">Foto Nota</h2>
+      <p>Foto nota belanjamu atau pilih gambar nota yang sudah ada, lalu catat sebagai pengeluaran.</p>
+      <button type="button" class="nota-opt" id="optCamera">
+        <span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        <span><b>Ambil Foto</b><small>Potret nota langsung dengan kamera</small></span>
+      </button>
+      <button type="button" class="nota-opt" id="optUpload">
+        <span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span>
+        <span><b>Upload File</b><small>Pilih gambar nota dari perangkat</small></span>
+      </button>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="notaCancelPick" style="flex:1">Batal</button>
+      </div>
+    </div>
+
+    <div id="notaStepForm" hidden>
+      <h2>Catat Pengeluaran dari Nota</h2>
+      <p>Versi statis ini tidak bisa membaca nota secara otomatis, jadi isi jumlahnya secara manual sesuai total di nota.</p>
+      <img class="nota-preview" id="notaPreview" alt="Foto nota yang dipilih">
+      <form id="notaForm" autocomplete="off">
+        <div class="field">
+          <label for="notaName">Nama pengeluaran</label>
+          <input type="text" id="notaName" placeholder="mis. Belanja di Indomaret">
+        </div>
+        <div class="field">
+          <label for="notaAmt">Jumlah di nota (Rp)</label>
+          <input type="tel" inputmode="numeric" id="notaAmt" placeholder="0">
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-ghost" id="notaCancelForm">Batal</button>
+          <button type="submit" class="btn-primary">Simpan ke Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" class="sr-only" aria-hidden="true" tabindex="-1">
+    <input type="file" id="fileUpload" accept="image/*" class="sr-only" aria-hidden="true" tabindex="-1">
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+  var now = new Date();
+  var state = {
+    year: now.getFullYear(),
+    month: now.getMonth(),           // 0-11, bulan yang sedang dilihat
+    filter: "semua",
+    entries: [],                     // {id,type,kind,name,amount,y,m,d,seq}
+    seq: 0,
+    ddTarget: 0,
+    saveKind: "darurat"
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){
+    var neg = n < 0; n = Math.abs(Math.round(n));
+    var s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return (neg ? "-Rp" : "Rp") + s;
+  }
+  function fmtPlain(n){ return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function parseAmt(v){ var d = String(v||"").replace(/\D/g,""); return d ? parseInt(d,10) : 0; }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function entryDate(e){ return e.d + " " + MONTHS[e.m] + " " + e.y; }
+  function inViewMonth(e){ return e.y === state.year && e.m === state.month; }
+
+  function totals(){
+    var t = {in:0, out:0, save:0, ddMonth:0, ddAll:0, count:0};
+    state.entries.forEach(function(e){
+      if (e.type === "save" && e.kind === "darurat") t.ddAll += e.amount;
+      if (!inViewMonth(e)) return;
+      t.count++;
+      if (e.type === "in") t.in += e.amount;
+      else if (e.type === "out") t.out += e.amount;
+      else if (e.type === "save"){
+        t.save += e.amount;
+        if (e.kind === "darurat") t.ddMonth += e.amount;
+      }
+    });
+    t.sisa = t.in - t.out - t.save;
+    return t;
+  }
+
+  // Sisa berjalan tiap item: dihitung urut tanggal lalu urutan catat, khusus bulan yang dilihat.
+  function runningBalances(){
+    var list = state.entries.filter(inViewMonth).slice().sort(function(a,b){
+      if (a.d !== b.d) return a.d - b.d;
+      return a.seq - b.seq;
+    });
+    var run = 0, map = {};
+    list.forEach(function(e){
+      run += (e.type === "in" ? e.amount : -e.amount);
+      map[e.id] = run;
+    });
+    return map;
+  }
+
+  function pctOf(part, whole){
+    if (!whole) return 0;
+    return Math.max(0, Math.min(100, (part / whole) * 100));
+  }
+
+  function render(){
+    var t = totals();
+    var runMap = runningBalances();
+
+    // Bulan
+    $("monthName").textContent = MONTHS[state.month] + " " + state.year;
+    var isCurrent = state.year === now.getFullYear() && state.month === now.getMonth();
+    $("btnToday").hidden = isCurrent;
+
+    // Kotak hijau
+    var hero = $("heroAmount");
+    hero.textContent = fmt(t.sisa);
+    hero.classList.toggle("negative", t.sisa < 0);
+    if (t.count === 0){
+      $("heroSub").textContent = "Belum ada catatan bulan ini. Mulai dari pemasukanmu.";
+    } else if (t.in === 0){
+      $("heroSub").textContent = "Belum ada pemasukan bulan ini.";
+    } else if (t.sisa < 0){
+      $("heroSub").textContent = "Pengeluaran dan tabunganmu sudah melebihi pemasukan " + fmt(t.in) + " bulan ini.";
+    } else {
+      $("heroSub").textContent = "dari pemasukan " + fmt(t.in) + " bulan ini.";
+    }
+    var used = t.out + t.save;
+    var usedPct = t.in ? Math.round((used / t.in) * 100) : 0;
+    $("heroBar").style.width = pctOf(used, t.in) + "%";
+    $("heroPct").textContent = usedPct + "% terpakai";
+
+    // Panel ringkasan — bar proporsional terhadap total pemasukan; bar Pemasukan = sisa.
+    $("sumIn").textContent = fmt(t.in);
+    $("sumOut").textContent = fmt(t.out);
+    $("sumSave").textContent = fmt(t.save);
+    $("sumDD").textContent = fmt(t.ddAll);
+    $("barIn").style.width = pctOf(t.sisa, t.in) + "%";
+    $("barOut").style.width = pctOf(t.out, t.in) + "%";
+    $("barSave").style.width = pctOf(t.save, t.in) + "%";
+    $("barDD").style.width = pctOf(t.ddMonth, t.in) + "%";
+    if (state.ddTarget > 0){
+      var ddPct = Math.round((t.ddAll / state.ddTarget) * 100);
+      $("sumDDCaption").textContent = "dari target " + fmt(state.ddTarget) + " (" + ddPct + "%)";
+    } else {
+      $("sumDDCaption").textContent = "Belum ada target";
+    }
+
+    // Daftar tiap bagian
+    ["in","out","save"].forEach(function(type){
+      var list = state.entries.filter(function(e){ return e.type === type && inViewMonth(e); })
+        .sort(function(a,b){ return a.d !== b.d ? a.d - b.d : a.seq - b.seq; });
+      $("empty-" + type).hidden = list.length > 0;
+      var total = type === "in" ? t.in : type === "out" ? t.out : t.save;
+      $("total-" + type).textContent = fmt(total);
+      var sign = type === "in" ? "+" : "-";
+      var cls = type === "in" ? "t-in" : type === "out" ? "t-out" : "t-save";
+      $("list-" + type).innerHTML = list.map(function(e){
+        var tag = "";
+        if (type === "save"){
+          tag = e.kind === "darurat"
+            ? '<span class="kind-tag kind-darurat">Dana Darurat</span>'
+            : '<span class="kind-tag kind-tabungan">Tabungan</span>';
+        }
+        return '<li class="item" data-id="' + e.id + '">' +
+          '<div class="item-main">' +
+            '<div class="item-top">' +
+              '<input type="text" class="item-name" value="' + esc(e.name) + '" aria-label="Nama item, bisa diubah langsung" data-edit="name">' +
+              tag +
+              '<span class="item-amount-wrap ' + cls + '">' + sign + 'Rp' +
+                '<input type="tel" inputmode="numeric" class="item-amount ' + cls + '" value="' + fmtPlain(e.amount) + '" aria-label="Nominal item, bisa diubah langsung" data-edit="amount">' +
+              '</span>' +
+            '</div>' +
+            '<div class="item-meta"><span>' + entryDate(e) + '</span>' +
+              '<span class="run num">Sisa ' + fmt(runMap[e.id] || 0) + '</span></div>' +
+          '</div>' +
+          '<button type="button" class="btn-del" data-del="' + e.id + '" aria-label="Hapus ' + esc(e.name) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+          '</button>' +
+        '</li>';
+      }).join("");
+    });
+
+    // Dana Darurat
+    $("ddCollected").textContent = fmt(t.ddAll);
+    if (state.ddTarget > 0){
+      var p = Math.round((t.ddAll / state.ddTarget) * 100);
+      $("ddOf").textContent = "terkumpul dari target " + fmt(state.ddTarget);
+      $("ddPct").textContent = p + "%";
+      $("ddPctHead").textContent = p + "%";
+      $("ddBar").style.width = Math.min(100, p) + "%";
+      var kurang = state.ddTarget - t.ddAll;
+      if (kurang > 0){
+        $("ddNote").textContent = "Kurang " + fmt(kurang) + " lagi untuk mencapai target.";
+        $("ddNote").classList.remove("done");
+      } else {
+        $("ddNote").textContent = "Target dana darurat tercapai. Kerja bagus!";
+        $("ddNote").classList.add("done");
+      }
+    } else {
+      $("ddOf").textContent = "terkumpul";
+      $("ddPct").textContent = "";
+      $("ddPctHead").textContent = "";
+      $("ddBar").style.width = "0%";
+      $("ddNote").textContent = t.ddAll > 0
+        ? "Belum ada target. Ketik targetmu di bawah ini."
+        : "Belum ada target. Ketik targetmu di bawah ini, lalu nabung lewat pilihan Dana Darurat.";
+      $("ddNote").classList.remove("done");
+    }
+
+    // Saringan & panel yang tampil
+    var f = state.filter;
+    document.querySelectorAll(".filters button").forEach(function(b){
+      var on = b.getAttribute("data-filter") === f;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("panel-in").hidden = !(f === "semua" || f === "in");
+    $("panel-out").hidden = !(f === "semua" || f === "out");
+    $("panel-save").hidden = !(f === "semua" || f === "save");
+    $("panel-dd").hidden = !(f === "semua" || f === "save");
+    $("grid").classList.toggle("single", f === "in" || f === "out");
+    $("backRow").hidden = f === "semua";
+  }
+
+  function setFilter(f){
+    state.filter = f;
+    render();
+  }
+  function goHome(){
+    $("notice").hidden = true;
+    setFilter("semua");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function addEntry(type, name, amount, kind){
+    var today = new Date();
+    var day;
+    if (state.year === today.getFullYear() && state.month === today.getMonth()){
+      day = today.getDate();
+    } else {
+      var daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      day = Math.min(today.getDate(), daysInMonth);
+    }
+    state.entries.push({
+      id: ++state.seq, seq: state.seq, type: type, kind: kind || null,
+      name: name, amount: amount, y: state.year, m: state.month, d: day
+    });
+  }
+
+  function shake(el){
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+    el.focus();
+  }
+
+  // Format nominal saat mengetik: 1000000 -> 1.000.000
+  function bindAmtFormat(input){
+    input.addEventListener("input", function(){
+      var digits = input.value.replace(/\D/g, "");
+      input.value = digits ? fmtPlain(parseInt(digits, 10)) : "";
+    });
+  }
+  ["amt-in","amt-out","amt-save","amt-target","notaAmt"].forEach(function(id){ bindAmtFormat($(id)); });
+
+  // Isian baru Pemasukan & Pengeluaran (Enter menyimpan lewat submit form)
+  function bindAdd(type, defaultName){
+    $("add-" + type).addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var amtEl = $("amt-" + type), nameEl = $("name-" + type);
+      var amount = parseAmt(amtEl.value);
+      if (!amount){ shake(amtEl); return; }
+      addEntry(type, nameEl.value.trim() || defaultName, amount);
+      nameEl.value = ""; amtEl.value = "";
+      render();
+      nameEl.focus();
+    });
+  }
+  bindAdd("in", "Pemasukan");
+  bindAdd("out", "Pengeluaran");
+
+  // Isian baru Nabung: pilih jenis, cukup isi nominal
+  function setSaveKind(kind){
+    state.saveKind = kind;
+    var d = $("kind-darurat"), tb = $("kind-tabungan");
+    d.className = kind === "darurat" ? "sel-darurat" : "";
+    tb.className = kind === "tabungan" ? "sel-tabungan" : "";
+    d.setAttribute("aria-pressed", kind === "darurat" ? "true" : "false");
+    tb.setAttribute("aria-pressed", kind === "tabungan" ? "true" : "false");
+  }
+  $("kind-darurat").addEventListener("click", function(){ setSaveKind("darurat"); $("amt-save").focus(); });
+  $("kind-tabungan").addEventListener("click", function(){ setSaveKind("tabungan"); $("amt-save").focus(); });
+  $("add-save").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var amtEl = $("amt-save");
+    var amount = parseAmt(amtEl.value);
+    if (!amount){ shake(amtEl); return; }
+    addEntry("save", state.saveKind === "darurat" ? "Dana Darurat" : "Tabungan", amount, state.saveKind);
+    amtEl.value = "";
+    render();
+    amtEl.focus();
+  });
+
+  // Target dana darurat
+  $("add-target").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    state.ddTarget = parseAmt($("amt-target").value);
+    render();
+  });
+
+  // Ubah nama / nominal langsung di item; hapus item
+  document.querySelectorAll(".items").forEach(function(ul){
+    ul.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-del]");
+      if (!btn) return;
+      var id = parseInt(btn.getAttribute("data-del"), 10);
+      var found = state.entries.filter(function(e){ return e.id === id; })[0];
+      state.entries = state.entries.filter(function(e){ return e.id !== id; });
+      render();
+      $("noticeText").textContent = found
+        ? '"' + found.name + '" (' + fmt(found.amount) + ") dihapus."
+        : "Item dihapus.";
+      $("notice").hidden = false;
+    });
+    ul.addEventListener("change", function(ev){
+      var input = ev.target.closest("[data-edit]");
+      if (!input) return;
+      var li = input.closest(".item");
+      var id = parseInt(li.getAttribute("data-id"), 10);
+      var entry = state.entries.filter(function(e){ return e.id === id; })[0];
+      if (!entry) return;
+      if (input.getAttribute("data-edit") === "name"){
+        var v = input.value.trim();
+        if (v) entry.name = v;
+      } else {
+        var amount = parseAmt(input.value);
+        if (amount > 0) entry.amount = amount;
+      }
+      render();
+    });
+    ul.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" && ev.target.closest("[data-edit]")){
+        ev.preventDefault();
+        ev.target.blur();
+      }
+    });
+    ul.addEventListener("focusin", function(ev){
+      var input = ev.target.closest("[data-edit='amount']");
+      if (input) input.select();
+    });
+  });
+
+  // Saringan & kembali ke beranda
+  document.querySelectorAll(".filters button").forEach(function(b){
+    b.addEventListener("click", function(){ setFilter(b.getAttribute("data-filter")); });
+  });
+  $("btnBack").addEventListener("click", goHome);
+  $("noticeHome").addEventListener("click", goHome);
+  $("noticeClose").addEventListener("click", function(){ $("notice").hidden = true; });
+
+  // Navigasi bulan
+  function shiftMonth(delta){
+    var d = new Date(state.year, state.month + delta, 1);
+    state.year = d.getFullYear();
+    state.month = d.getMonth();
+    $("notice").hidden = true;
+    render();
+  }
+  $("prevMonth").addEventListener("click", function(){ shiftMonth(-1); });
+  $("nextMonth").addEventListener("click", function(){ shiftMonth(1); });
+  $("btnToday").addEventListener("click", function(){
+    var t = new Date();
+    state.year = t.getFullYear(); state.month = t.getMonth();
+    render();
+  });
+
+  // ---------- Foto Nota ----------
+  var notaObjectUrl = null;
+  function openNota(){
+    $("notaStepPick").hidden = false;
+    $("notaStepForm").hidden = true;
+    $("notaOverlay").hidden = false;
+  }
+  function closeNota(){
+    $("notaOverlay").hidden = true;
+    if (notaObjectUrl){ URL.revokeObjectURL(notaObjectUrl); notaObjectUrl = null; }
+    $("fileCamera").value = "";
+    $("fileUpload").value = "";
+  }
+  function onNotaFile(input){
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (notaObjectUrl) URL.revokeObjectURL(notaObjectUrl);
+    notaObjectUrl = URL.createObjectURL(file);
+    $("notaPreview").src = notaObjectUrl;
+    $("notaName").value = "";
+    $("notaAmt").value = "";
+    $("notaStepPick").hidden = true;
+    $("notaStepForm").hidden = false;
+    setTimeout(function(){ $("notaAmt").focus(); }, 60);
+  }
+  $("btnNota").addEventListener("click", openNota);
+  $("optCamera").addEventListener("click", function(){ $("fileCamera").click(); });
+  $("optUpload").addEventListener("click", function(){ $("fileUpload").click(); });
+  $("fileCamera").addEventListener("change", function(){ onNotaFile(this); });
+  $("fileUpload").addEventListener("change", function(){ onNotaFile(this); });
+  $("notaCancelPick").addEventListener("click", closeNota);
+  $("notaCancelForm").addEventListener("click", closeNota);
+  $("notaOverlay").addEventListener("click", function(ev){
+    if (ev.target === this) closeNota();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !$("notaOverlay").hidden) closeNota();
+  });
+  $("notaForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var amount = parseAmt($("notaAmt").value);
+    if (!amount){ shake($("notaAmt")); return; }
+    var name = $("notaName").value.trim() || "Foto Nota";
+    addEntry("out", name, amount);
+    closeNota();
+    setFilter("semua");
+    $("noticeText").textContent = '"' + name + '" (' + fmt(amount) + ") dicatat ke Pengeluaran.";
+    $("notice").hidden = false;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
